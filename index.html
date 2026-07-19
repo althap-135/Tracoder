@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeetCode Student Progress Tracker</title>
+  <meta name="description" content="A comprehensive college-level platform to track, analyze, and motivate student coding progress on LeetCode." />
+  <meta name="keywords" content="LeetCode, student tracker, coding progress, college analytics, competitive programming" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💻</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside id="sidebar" class="hidden">
+    <div class="sidebar-logo">
+      <div class="logo-icon">💻</div>
+      <div>
+        <span>LeetCode Tracker<em class="sub-label">Student Progress</em></span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <!-- Nav items injected by JS based on role -->
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-card-mini" id="sidebar-user-card">
+        <div class="user-avatar" id="sidebar-avatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-user-name">—</div>
+          <div class="user-role" id="sidebar-user-role">—</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile overlay -->
+  <div class="mobile-overlay" id="mobile-overlay"></div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <div id="main-content" class="full-width">
+
+    <!-- Top bar -->
+    <header id="topbar" class="hidden">
+      <button id="mobile-menu-btn" aria-label="Toggle menu">☰</button>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-actions">
+        <button class="theme-toggle" id="theme-toggle" title="Toggle theme">🌙</button>
+        <button class="btn btn-secondary btn-sm" id="refresh-btn" title="Refresh data">🔄 <span>Refresh</span></button>
+        <button class="btn btn-secondary btn-sm" id="logout-btn">← Logout</button>
+      </div>
+    </header>
+
+    <!-- ===== VIEWS ===== -->
+
+    <!-- LOGIN VIEW -->
+    <section id="login-view" class="page-view active">
+      <div style="position:fixed;top:20px;right:20px;">
+        <button class="theme-toggle" id="login-theme-toggle" title="Toggle theme">🌙</button>
+      </div>
+      <div class="login-container">
+        <div class="login-card">
+          <div class="login-logo">
+            <div class="icon-wrap">💻</div>
+            <h1>LeetCode Tracker</h1>
+            <p>College Student Progress Platform</p>
+          </div>
+
+          <div class="role-tabs" id="login-role-tabs">
+            <button class="role-tab active" data-role="student">🎓 Student</button>
+            <button class="role-tab" data-role="faculty">👨‍🏫 Teacher</button>
+          </div>
+
+          <form id="login-form">
+            <div class="form-group">
+              <label class="form-label" for="login-username">Username</label>
+              <input class="form-control" type="text" id="login-username" placeholder="Enter your username" autocomplete="username" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="login-password">Password</label>
+              <input class="form-control" type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" required />
+            </div>
+            <div id="login-error" class="form-error" style="display:none; margin-bottom:12px;"></div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;" id="login-btn">
+              Sign In →
+            </button>
+          </form>
+
+          <div class="login-footer">
+            <p id="link-student-reg">New student? <a id="go-register">Register here</a></p>
+            <p id="link-teacher-reg" style="display:none;">New teacher? <a id="go-teacher-register" style="cursor:pointer;">Register here</a></p>
+            <p style="margin-top:8px;font-size:11px;">Demo: <strong>faculty/faculty123</strong></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REGISTER VIEW -->
+    <section id="register-view" class="page-view">
+      <div style="position:fixed;top:20px;right:20px;">
+        <button class="theme-toggle" id="reg-theme-toggle" title="Toggle theme">🌙</button>
+      </div>
+      <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;">
+        <div class="register-container">
+          <div class="register-card">
+            <div style="text-align:center; margin-bottom:28px;">
+              <h2>Create Student Account</h2>
+              <p class="text-muted" style="font-size:13px; margin-top:6px;">Fill in your details to join the tracker</p>
+            </div>
+
+            <div class="step-indicator" id="step-indicator">
+              <div class="step-dot active" id="step-1">1</div>
+              <div class="step-line" id="step-line-1"></div>
+              <div class="step-dot" id="step-2">2</div>
+              <div class="step-line" id="step-line-2"></div>
+              <div class="step-dot" id="step-3">3</div>
+            </div>
+
+            <form id="register-form">
+              <!-- Step 1: Personal Info -->
+              <div id="reg-step-1">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Full Name *</label>
+                    <input class="form-control" type="text" id="reg-name" placeholder="e.g. Arjun Krishnamurthy" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Register Number *</label>
+                    <input class="form-control" type="text" id="reg-regnum" placeholder="e.g. CS2021001" required />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Department *</label>
+                    <select class="form-control" id="reg-dept" required>
+                      <option value="">Select Department</option>
+                      <option>CSE</option><option>IT</option><option>ECE</option>
+                      <option>EEE</option><option>MECH</option><option>CIVIL</option>
+                      <option>AIDS</option><option>AIML</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Year *</label>
+                    <select class="form-control" id="reg-year" required>
+                      <option value="">Select Year</option>
+                      <option>1st Year</option><option>2nd Year</option>
+                      <option>3rd Year</option><option>4th Year</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Section *</label>
+                    <select class="form-control" id="reg-section" required>
+                      <option value="">Select Section</option>
+                      <option>A</option><option>B</option><option>C</option><option>D</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Email *</label>
+                    <input class="form-control" type="email" id="reg-email" placeholder="you@college.edu" required />
+                  </div>
+                </div>
+                <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:8px;">
+                  <a class="btn btn-secondary" id="back-to-login" style="cursor:pointer;">← Back to Login</a>
+                  <button type="button" class="btn btn-primary" id="reg-step1-next">Next →</button>
+                </div>
+              </div>
+
+              <!-- Step 2: LeetCode Info -->
+              <div id="reg-step-2" style="display:none;">
+                <div class="form-group">
+                  <label class="form-label">LeetCode Username *</label>
+                  <div class="input-group">
+                    <input class="form-control" type="text" id="reg-leetcode" placeholder="your-leetcode-username" required />
+                    <button type="button" class="btn btn-accent" id="verify-leetcode-btn">Verify</button>
+                  </div>
+                  <p class="form-hint">Enter your LeetCode username to auto-import your stats</p>
+                </div>
+                <div id="leetcode-preview" style="display:none;" class="card" style="padding:16px;">
+                  <!-- preview injected here -->
+                </div>
+                <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+                  <button type="button" class="btn btn-secondary" id="reg-step2-back">← Back</button>
+                  <button type="button" class="btn btn-primary" id="reg-step2-next" disabled>Next →</button>
+                </div>
+              </div>
+
+              <!-- Step 3: Account Setup -->
+              <div id="reg-step-3" style="display:none;">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Choose Username *</label>
+                    <input class="form-control" type="text" id="reg-username" placeholder="login username" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Password *</label>
+                    <input class="form-control" type="password" id="reg-pass" placeholder="min 6 characters" required />
+                  </div>
+                </div>
+                <div id="reg-error" class="form-error" style="display:none; margin-bottom:12px;"></div>
+                <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:8px;">
+                  <button type="button" class="btn btn-secondary" id="reg-step3-back">← Back</button>
+                  <button type="submit" class="btn btn-primary">🎉 Create Account</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENT DASHBOARD VIEW -->
+    <section id="student-view" class="page-view">
+      <div id="student-view-content">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- LEADERBOARD VIEW -->
+    <section id="leaderboard-view" class="page-view">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">🏆 Leaderboard</h2>
+          <p class="page-subtitle">College-wide coding rankings</p>
+        </div>
+        <div class="flex gap-8">
+          <select class="form-control" id="lb-dept-filter" style="width:130px;">
+            <option value="">All Depts</option>
+          </select>
+          <select class="form-control" id="lb-year-filter" style="width:120px;">
+            <option value="">All Years</option>
+            <option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="leaderboard-tabs" id="lb-tabs">
+        <button class="lb-tab active" data-tab="overall">🌐 Overall</button>
+        <button class="lb-tab" data-tab="dept">🏢 Dept.</button>
+        <button class="lb-tab" data-tab="year">📅 Year</button>
+        <button class="lb-tab" data-tab="section">📋 Section</button>
+        <button class="lb-tab" data-tab="easy">🟢 Easy</button>
+        <button class="lb-tab" data-tab="medium">🟡 Medium</button>
+        <button class="lb-tab" data-tab="hard">🔴 Hard</button>
+      </div>
+
+      <div id="lb-podium" class="top-3-podium mb-24"></div>
+
+      <div class="card" style="padding:0; overflow:hidden;">
+        <div class="table-wrapper">
+          <table id="lb-table">
+            <thead>
+              <tr>
+                <th style="width:50px;">#</th>
+                <th>Student</th>
+                <th>Dept</th>
+                <th>Year</th>
+                <th>Total</th>
+                <th>Easy</th>
+                <th>Medium</th>
+                <th>Hard</th>
+                <th>Contest</th>
+                <th>Streak</th>
+              </tr>
+            </thead>
+            <tbody id="lb-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FACULTY DASHBOARD VIEW -->
+    <section id="faculty-view" class="page-view">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">👨‍🏫 Faculty Dashboard</h2>
+          <p class="page-subtitle" id="faculty-welcome">Manage and monitor all students</p>
+        </div>
+        <div class="flex gap-8 flex-wrap">
+          <button class="btn btn-success btn-sm" id="faculty-export-btn">📥 Export CSV</button>
+          <button class="btn btn-primary btn-sm" id="refresh-all-btn">🔄 Refresh All Stats</button>
+        </div>
+      </div>
+
+      <!-- Summary stats -->
+      <div class="grid-4 mb-24" id="faculty-summary-stats"></div>
+
+      <!-- Filters -->
+      <div class="card mb-24" style="padding:16px;">
+        <div class="flex gap-12 flex-wrap">
+          <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="faculty-search" placeholder="Search name or reg no..." />
+          </div>
+          <select class="form-control" id="f-dept-filter" style="width:130px;">
+            <option value="">All Depts</option>
+          </select>
+          <select class="form-control" id="f-year-filter" style="width:120px;">
+            <option value="">All Years</option>
+            <option>1st Year</option><option>2nd Year</option>
+            <option>3rd Year</option><option>4th Year</option>
+          </select>
+          <select class="form-control" id="f-section-filter" style="width:120px;">
+            <option value="">All Sections</option>
+            <option>A</option><option>B</option><option>C</option><option>D</option>
+          </select>
+          <select class="form-control" id="f-sort" style="width:150px;">
+            <option value="totalSolved">Sort: Total Solved</option>
+            <option value="easySolved">Sort: Easy</option>
+            <option value="mediumSolved">Sort: Medium</option>
+            <option value="hardSolved">Sort: Hard</option>
+            <option value="contestRating">Sort: Contest Rating</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" id="f-inactive-btn">⚠️ Show Inactive</button>
+        </div>
+      </div>
+
+      <!-- Student table -->
+      <div class="card" style="padding:0; overflow:hidden;">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student</th>
+                <th>Reg No.</th>
+                <th>Dept</th>
+                <th>Year/Sec</th>
+                <th>Total</th>
+                <th>E/M/H</th>
+                <th>Contest</th>
+                <th>Active Days</th>
+                <th>Last Updated</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="faculty-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALYTICS VIEW -->
+    <section id="analytics-view" class="page-view">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">📊 Analytics</h2>
+          <p class="page-subtitle">Department and section performance insights</p>
+        </div>
+        <select class="form-control" id="analytics-dept-select" style="width:150px;">
+          <option value="">All Departments</option>
+        </select>
+      </div>
+
+      <!-- Summary row -->
+      <div class="grid-4 mb-24" id="analytics-summary"></div>
+
+      <!-- Charts -->
+      <div class="grid-2 mb-24">
+        <div class="chart-card">
+          <div class="chart-title">🏢 Department Performance (Avg Solved)</div>
+          <div class="chart-wrapper"><canvas id="dept-bar-chart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">📈 Monthly Progress (Top 3 Students)</div>
+          <div class="chart-wrapper"><canvas id="monthly-line-chart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-24">
+        <div class="chart-card">
+          <div class="chart-title">📋 Section Comparison</div>
+          <div class="chart-wrapper"><canvas id="section-bar-chart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">📊 Difficulty Distribution (All Students)</div>
+          <div class="chart-wrapper" style="height:200px;"><canvas id="analytics-doughnut"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Department breakdown table -->
+      <div class="card">
+        <h3 class="mb-16">📋 Department Summary</h3>
+        <div class="table-wrapper">
+          <table id="dept-summary-table">
+            <thead>
+              <tr>
+                <th>Department</th>
+                <th>Students</th>
+                <th>Avg Solved</th>
+                <th>Avg Easy</th>
+                <th>Avg Medium</th>
+                <th>Avg Hard</th>
+                <th>Avg Contest Rating</th>
+                <th>Top Student</th>
+              </tr>
+            </thead>
+            <tbody id="dept-summary-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEACHER REGISTER VIEW -->
+    <section id="teacher-register-view" class="page-view">
+      <div style="position:fixed;top:20px;right:20px;">
+        <button class="theme-toggle" id="treg-theme-toggle" title="Toggle theme">🌙</button>
+      </div>
+      <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;">
+        <div style="width:100%; max-width:440px;">
+          <div class="login-card" style="padding:40px;">
+            <div style="text-align:center; margin-bottom:32px;">
+              <div style="font-size:52px; margin-bottom:14px;">👨‍🏫</div>
+              <h2 style="font-size:22px; font-weight:800;">Teacher Registration</h2>
+              <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">Create your teacher account to monitor student progress</p>
+            </div>
+            <form id="teacher-reg-form">
+              <div class="form-group">
+                <label class="form-label">Full Name *</label>
+                <input class="form-control" type="text" id="treg-name" placeholder="e.g. Dr. Priya Sharma" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email ID *</label>
+                <input class="form-control" type="email" id="treg-email" placeholder="teacher@college.edu" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Password *</label>
+                <input class="form-control" type="password" id="treg-password" placeholder="Min 6 characters" required />
+              </div>
+              <div id="treg-error" class="form-error" style="display:none; margin-bottom:12px;"></div>
+              <button type="submit" class="btn btn-primary btn-lg" style="width:100%;" id="treg-submit-btn">
+                Register as Teacher →
+              </button>
+            </form>
+            <div class="login-footer" style="margin-top:24px;">
+              <p>Already registered? <a id="treg-back-login" style="cursor:pointer;">Sign In</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENT DETAIL MODAL -->
+    <div class="modal-overlay hidden" id="student-detail-modal">
+      <div class="modal" style="max-width:780px;">
+        <div class="modal-header">
+          <h3 class="modal-title" id="detail-modal-title">Student Detail</h3>
+          <button class="modal-close" id="close-detail-modal">✕</button>
+        </div>
+        <div id="detail-modal-body">
+          <!-- Content injected by JS -->
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end #main-content -->
+</div><!-- end #app -->
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- Scripts -->
+<script src="data.js"></script>
+<script src="charts.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
